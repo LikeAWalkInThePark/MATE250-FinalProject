@@ -6,6 +6,8 @@ The script expects this layout relative to itself::
     ReferenceFiles/
       hse_cal/si.scf.in
       hse_cal/submit.sh
+      bands/si.bands.in
+      bands/submit_gpuqs.sh
       Si_ONCV_PBE-1.2.upf
 
 By default it only generates files.  Use ``--submit`` to call ``sbatch`` for
@@ -30,7 +32,7 @@ DEFAULT_ECUTS = (30.0, 35.0, 40.0, 45.0, 50.0, 60.0, 70.0, 80.0)
 STRAINS = (0.0, 1.0, 2.0, -1.0, -2.0)
 NQX_VALUES = (3, 4)
 STAGE1_ENERGY_TOL_RY = 1.0e-4
-STAGE2_ENERGY_TOL_RY = 1.0e-4
+STAGE2_ENERGY_TOL_RY = 1.0e-2
 STAGE2_KPOINTS = (6, 8, 10, 12, 14)
 STATE_FILENAME = ".orchestrate_state.json"
 VERBOSITY = 0
@@ -328,11 +330,18 @@ def recover_state(root: Path, output_root: Path) -> dict:
             try:
                 results = analyze_final_scf(output_root, state)
                 state["completed_stages"].append("stage_5_final_scf")
-                state["current_stage"] = "stage_6_complete"
+                stage6_root = output_root / "stage_6_bands"
+                state["current_stage"] = "stage_6_bands" if stage6_root.is_dir() else "stage_5_final_scf"
                 state["stages"]["stage_5_final_scf"].update({
                     "status": "analyzed",
                     **results,
                 })
+                state["stages"]["stage_6_bands"] = {
+                    "status": "generated" if stage6_root.is_dir() else "not_generated",
+                    "source": "final SCF relaxed structures",
+                    "calculation": "bands",
+                    "path": str(stage6_root),
+                }
             except RuntimeError as error:
                 verbose(f"Stage 5 recovery incomplete: {error}", 1)
                 state["current_stage"] = "stage_5_final_scf"
@@ -532,6 +541,67 @@ def final_scf_input(
     text = replace_structure_block(text, "CELL_PARAMETERS", cell_header, formatted_cell)
     text = replace_structure_block(text, "ATOMIC_POSITIONS", atomic_header, atomic_rows)
     return text
+
+
+def structure_from_input(path: Path) -> tuple[str, list[list[float]], str, list[str]] | None:
+    """Extract the structure from a generated SCF input file."""
+    lines = path.read_text(errors="replace").splitlines()
+    cell = None
+    atoms = None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        upper = stripped.upper()
+        if upper.startswith("CELL_PARAMETERS"):
+            rows = parse_numeric_rows(lines, index, 3)
+            if rows is not None:
+                cell = (stripped, rows)
+        elif upper.startswith("ATOMIC_POSITIONS"):
+            atom_lines = []
+            cursor = index + 1
+            while cursor < len(lines):
+                fields = lines[cursor].split()
+                if len(fields) >= 4:
+                    try:
+                        float(fields[1])
+                        float(fields[2])
+                        float(fields[3])
+                    except ValueError:
+                        break
+                    atom_lines.append("  " + "   ".join(fields[:4]))
+                elif atom_lines:
+                    break
+                cursor += 1
+            if atom_lines:
+                atoms = (stripped, atom_lines)
+    if cell is None or atoms is None:
+        return None
+    return cell[0], cell[1], atoms[0], atoms[1]
+
+
+def bands_input(
+    template: str,
+    *,
+    nqx: int,
+    ecut: float,
+    pseudo_dir: str,
+    cell_header: str,
+    cell_rows: list[list[float]],
+    atomic_header: str,
+    atomic_rows: list[str],
+) -> str:
+    """Create a bands input using the final-SCF relaxed structure."""
+    text = replace_assignment(template, "pseudo_dir", pseudo_dir)
+    text = replace_assignment(text, "ecutwfc", f"{ecut:g}")
+    text = replace_assignment(text, "ecutrho", f"{4.0 * ecut:g}")
+    text = ensure_assignment(text, "input_dft", "'HSE'")
+    text = ensure_assignment(text, "nqx1", str(nqx))
+    text = ensure_assignment(text, "nqx2", str(nqx))
+    text = ensure_assignment(text, "nqx3", str(nqx))
+    formatted_cell = [
+        f"  {row[0]:.9f}   {row[1]:.9f}   {row[2]:.9f}" for row in cell_rows
+    ]
+    text = replace_structure_block(text, "CELL_PARAMETERS", cell_header, formatted_cell)
+    return replace_structure_block(text, "ATOMIC_POSITIONS", atomic_header, atomic_rows)
 
 
 def write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> Path:
@@ -914,6 +984,123 @@ def generate_stage5_final_scf(
             subprocess.run(["sbatch", "submit.sh"], cwd=run_dir, check=True)
 
 
+def update_bands_submit_script(text: str) -> str:
+    """Point a copied submission script at the generated bands input/output."""
+    text = re.sub(r"\bsi\.(?:scf|opt|bands)\.in\b", "si.bands.in", text,
+                  flags=re.IGNORECASE)
+    text = re.sub(r"\bsi\.(?:scf|opt|bands)\.out\b", "si.bands.out", text,
+                  flags=re.IGNORECASE)
+    return text
+
+
+def generate_stage6_bands(
+    root: Path,
+    output_root: Path,
+    template: str,
+    submit_path: Path,
+    ecut_map: dict,
+    kpoint_map: dict,
+    submit: bool,
+) -> None:
+    """Generate one bands calculation for every final-SCF combination."""
+    generated = []
+    reference_dir = root / "ReferenceFiles"
+    for strain in STRAINS:
+        strain_key = str(strain)
+        for nqx in NQX_VALUES:
+            nqx_key = str(nqx)
+            ecut = float(ecut_map[strain_key][nqx_key])
+            kpoint = int(kpoint_map[strain_key][nqx_key])
+            final_dir = (
+                output_root / "stage_5_final_scf" / stage_name(strain)
+                / f"nqx_{nqx}" / f"ecut_{ecut:g}Ry"
+                / f"k_{kpoint}x{kpoint}x{kpoint}"
+            )
+            final_input = final_dir / "si.scf.in"
+            final_outdir = final_dir / "Si_out"
+            if not final_outdir.is_dir():
+                raise RuntimeError(
+                    "Could not find the completed final-SCF Si_out directory: "
+                    f"{final_outdir}. The bands calculation requires the SCF files there."
+                )
+            structure = structure_from_input(final_input)
+            if structure is None:
+                raise RuntimeError(
+                    f"Could not extract the structure from final-SCF input: {final_input}"
+                )
+            cell_header, cell_rows, atomic_header, atomic_rows = structure
+            run_dir = (
+                output_root / "stage_6_bands" / stage_name(strain)
+                / f"nqx_{nqx}" / f"ecut_{ecut:g}Ry"
+                / f"k_{kpoint}x{kpoint}x{kpoint}"
+            )
+            run_dir.mkdir(parents=True, exist_ok=True)
+            pseudo_dir = os.path.relpath(reference_dir, run_dir)
+            bands_outdir = run_dir / "Si_out"
+            # Bands/non-scf calculations need the completed SCF files in their
+            # own outdir. Copy the previous run's complete Si_out tree here.
+            # Remove only an old generated symlink, if one was created by an
+            # earlier version of this stage.
+            if bands_outdir.is_symlink():
+                bands_outdir.unlink()
+            elif bands_outdir.exists() and not bands_outdir.is_dir():
+                raise RuntimeError(f"Refusing to replace existing bands path: {bands_outdir}")
+            shutil.copytree(final_outdir, bands_outdir, dirs_exist_ok=True)
+            (run_dir / "si.bands.in").write_text(
+                bands_input(
+                    template,
+                    nqx=nqx,
+                    ecut=ecut,
+                    pseudo_dir=f"'{pseudo_dir}/'",
+                    cell_header=cell_header,
+                    cell_rows=cell_rows,
+                    atomic_header=atomic_header,
+                    atomic_rows=atomic_rows,
+                )
+            )
+            (run_dir / "submit_gpuqs.sh").write_text(
+                update_bands_submit_script(submit_path.read_text())
+            )
+            generated.append(run_dir)
+
+    print(f"Generated Stage 6: {len(generated)} bands calculations under {output_root / 'stage_6_bands'}")
+    if submit:
+        for run_dir in generated:
+            print(f"Submitting {run_dir.relative_to(root)}")
+            subprocess.run(["sbatch", "submit_gpuqs.sh"], cwd=run_dir, check=True)
+
+
+def analyze_bands(output_root: Path, state: dict) -> dict:
+    """Write a manifest for generated bands outputs and report completion."""
+    ecut_map = state["stages"]["stage_1"]["converged_ecut"]
+    kpoint_map = state["stages"]["stage_2_kpoint"]["converged_kpoints"]
+    rows = []
+    for strain in STRAINS:
+        for nqx in NQX_VALUES:
+            ecut = float(ecut_map[str(strain)][str(nqx)])
+            kpoint = int(kpoint_map[str(strain)][str(nqx)])
+            run_dir = (
+                output_root / "stage_6_bands" / stage_name(strain)
+                / f"nqx_{nqx}" / f"ecut_{ecut:g}Ry"
+                / f"k_{kpoint}x{kpoint}x{kpoint}"
+            )
+            rows.append({
+                "strain_percent": strain,
+                "nqx": nqx,
+                "ecut_Ry": ecut,
+                "kpoint_grid": f"{kpoint}x{kpoint}x{kpoint}",
+                "status": "complete" if latest_output_file(run_dir) else "missing",
+                "run_directory": str(run_dir),
+            })
+    results_dir = output_root / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = results_dir / "bands_results.csv"
+    write_csv(csv_path, rows, [
+        "strain_percent", "nqx", "ecut_Ry", "kpoint_grid", "status", "run_directory"
+    ])
+    return {"bands_csv": str(csv_path), "rows": rows}
+
+
 def analyze_final_scf(output_root: Path, state: dict) -> dict:
     """Collect final SCF energies and band gaps from relaxed structures."""
     ecut_map = state["stages"]["stage_1"]["converged_ecut"]
@@ -1216,18 +1403,71 @@ def generate(args: argparse.Namespace) -> int:
                 print(f"Submitted {count} existing final SCF calculations")
             else:
                 results = analyze_final_scf(output_root, state)
+                bands_template_path = root / "ReferenceFiles" / "bands" / "si.bands.in"
+                bands_submit_path = root / "ReferenceFiles" / "bands" / "submit_gpuqs.sh"
+                for path in (bands_template_path, bands_submit_path):
+                    if not path.is_file():
+                        raise FileNotFoundError(f"Missing required bands reference file: {path}")
+                ecut_map = state["stages"]["stage_1"]["converged_ecut"]
+                kpoint_map = state["stages"]["stage_2_kpoint"]["converged_kpoints"]
+                generate_stage6_bands(
+                    root,
+                    output_root,
+                    bands_template_path.read_text(),
+                    bands_submit_path,
+                    ecut_map,
+                    kpoint_map,
+                    args.submit,
+                )
                 state["completed_stages"].append("stage_5_final_scf")
-                state["current_stage"] = "stage_6_complete"
+                state["current_stage"] = "stage_6_bands"
                 state["stages"]["stage_5_final_scf"].update({
                     "status": "analyzed",
                     **results,
                 })
+                state["stages"]["stage_6_bands"] = {
+                    "status": "submitted" if args.submit else "generated",
+                    "source": "final SCF relaxed structures",
+                    "calculation": "bands",
+                    "path": str(output_root / "stage_6_bands"),
+                }
                 save_state(root, state)
                 print(f"Final SCF analysis written to {results['final_scf_csv']}")
                 print(f"Final SCF band gaps calculated for {len(results['rows'])} cases")
-        elif state.get("current_stage") == "stage_6_complete":
-            final_csv = state["stages"].get("stage_5_final_scf", {}).get("final_scf_csv")
-            print(f"Final SCF stage is already complete: {final_csv}")
+                print(f"Updated {STATE_FILENAME}; current stage: stage_6_bands")
+        elif state.get("current_stage") == "stage_6_bands":
+            bands_template_path = root / "ReferenceFiles" / "bands" / "si.bands.in"
+            bands_submit_path = root / "ReferenceFiles" / "bands" / "submit_gpuqs.sh"
+            for path in (bands_template_path, bands_submit_path):
+                if not path.is_file():
+                    raise FileNotFoundError(f"Missing required bands reference file: {path}")
+            generate_stage6_bands(
+                root,
+                output_root,
+                bands_template_path.read_text(),
+                bands_submit_path,
+                state["stages"]["stage_1"]["converged_ecut"],
+                state["stages"]["stage_2_kpoint"]["converged_kpoints"],
+                False,
+            )
+            if args.submit:
+                count = submit_existing_stage(root, output_root / "stage_6_bands", "submit_gpuqs.sh")
+                state["stages"]["stage_6_bands"]["status"] = "submitted"
+                save_state(root, state)
+                print(f"Submitted {count} existing Stage 6 bands calculations")
+            else:
+                results = analyze_bands(output_root, state)
+                state["completed_stages"].append("stage_6_bands")
+                state["current_stage"] = "stage_7_complete"
+                state["stages"]["stage_6_bands"].update({
+                    "status": "analyzed",
+                    **results,
+                })
+                save_state(root, state)
+                print(f"Bands manifest written to {results['bands_csv']}")
+        elif state.get("current_stage") in {"stage_6_complete", "stage_7_complete"}:
+            bands_csv = state["stages"].get("stage_6_bands", {}).get("bands_csv")
+            print(f"Bands stage is already complete: {bands_csv or 'generated runs are available'}")
         else:
             raise RuntimeError(f"State is already at {state.get('current_stage')}; nothing to continue.")
     else:

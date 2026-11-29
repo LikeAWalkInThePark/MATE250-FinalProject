@@ -1,12 +1,8 @@
 &CONTROL
-  calculation    = 'vc-relax',
+  calculation    = 'bands',
   prefix         = 'si',
   pseudo_dir     = '/scratch/mate250-fa26/pseudos/',
   outdir         = './Si_out/',
-  nstep          = 50,
-
-  etot_conv_thr  = 1.0d-4,
-  forc_conv_thr  = 1.0d-4,
 /
 
 &SYSTEM
@@ -22,17 +18,6 @@
   conv_thr       = 1.0d-8,
 /
 
-&IONS
-  ion_dynamics   = 'bfgs',
-/
-
-&CELL
-  cell_dynamics  = 'bfgs',
-  cell_dofree    = 'all',
-  press          = 0.0,
-  press_conv_thr = 0.5,
-/
-
 ATOMIC_SPECIES
   Si  28.086  Si_ONCV_PBE-1.2.upf
 
@@ -45,5 +30,11 @@ ATOMIC_POSITIONS {crystal}
   Si  0.000000000   0.000000000   0.000000000
   Si  0.250000000   0.250000000   0.250000000
 
-K_POINTS automatic
-  8 8 8  0 0 0
+K_POINTS crystal_b
+6
+  0.000000  0.000000  0.000000  30  ! Gamma
+  0.000000  0.500000  0.500000  30  ! X
+  0.500000  0.250000  0.750000  30  ! W
+  0.375000  0.375000  0.750000  30  ! K
+  0.000000  0.000000  0.000000  30  ! Gamma
+  0.500000  0.500000  0.500000   1  ! L
