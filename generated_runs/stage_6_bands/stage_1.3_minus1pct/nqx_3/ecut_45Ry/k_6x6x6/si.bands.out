@@ -1,5 +1,5 @@
 
-     Program PWSCF v.7.4.1 starts on 28Nov2026 at 20:38: 3 
+     Program PWSCF v.7.4.1 starts on 30Nov2026 at 11:45:35 
 
      This program is part of the open-source Quantum ESPRESSO suite
      for quantum simulation of materials; please cite
@@ -15,7 +15,7 @@
      Threads/MPI process:                    16
 
      MPI processes distributed on     1 nodes
-     223512 MiB available memory on the printing compute node when the environment starts
+     254598 MiB available memory on the printing compute node when the environment starts
  
      Waiting for input...
      Reading input from standard input
@@ -26,9 +26,8 @@
      Max angular momentum in pseudopotentials (lmaxx) =  4
 
      IMPORTANT: XC functional enforced from input :
-     Exchange-correlation= HSE
-                           (   1   4  12   4   0   0   0)
-     EXX-fraction              =        0.25
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
      Any further DFT definition will be discarded
      Please, verify this is what you really want
 
@@ -42,3 +41,144 @@
      Subspace diagonalization in iterative solution of the eigenvalue problem:
      a serial algorithm will be used
 
+ 
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         649     649    199                10969    10969    1837
+ 
+     Using Slab Decomposition
+ 
+
+
+     bravais-lattice index     =            0
+     lattice parameter (alat)  =       7.2355  a.u.
+     unit-cell volume          =     267.8508 (a.u.)^3
+     number of atoms/cell      =            2
+     number of atomic types    =            1
+     number of electrons       =         8.00
+     number of Kohn-Sham states=           20
+     kinetic-energy cutoff     =      45.0000  Ry
+     charge density cutoff     =     180.0000  Ry
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+
+     GPU acceleration is ACTIVE.  1 visible GPUs per MPI rank
+     GPU-aware MPI enabled
+
+
+     celldm(1)=   7.235513  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (   0.000000   0.707107   0.707107 )  
+               a(2) = (   0.707107   0.000000   0.707107 )  
+               a(3) = (   0.707107   0.707107   0.000000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = ( -0.707107  0.707107  0.707107 )  
+               b(2) = (  0.707107 -0.707107  0.707107 )  
+               b(3) = (  0.707107  0.707107 -0.707107 )  
+
+
+     PseudoPot. # 1 for Si read from file:
+     ../../../../../../ReferenceFiles/Si_ONCV_PBE-1.2.upf
+     MD5 check sum: 7f029a58b69e3aa87b46a36c608bf45e
+     Pseudo is Norm-conserving, Zval =  4.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of  602 points,  4 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+
+     atomic species   valence    mass     pseudopotential
+     Si                4.00    28.08600     Si( 1.00)
+
+     48 Sym. Ops., with inversion, found (24 have fractional translation)
+
+
+
+   Cartesian axes
+
+     site n.     atom                  positions (alat units)
+         1        Si     tau(   1) = (   0.0000000   0.0000000   0.0000000  )
+         2        Si     tau(   2) = (   0.3535534   0.3535534   0.3535534  )
+
+     number of k points=   151
+
+     Number of k-points >= 100: set verbosity='high' to print them.
+
+     Dense  grid:    10969 G-vectors     FFT dimensions: (  32,  32,  32)
+
+     Estimated max dynamical RAM per process >       6.52 MB
+
+     The potential is recalculated from file :
+     ./Si_out/si.save/charge-density
+
+     Starting wfcs are random
+
+     Band Structure Calculation
+     Davidson diagonalization with overlap
+
+     ethr =  1.25E-10,  avg # of iterations = 35.5
+
+     total cpu time spent up to now is      113.8 secs
+
+     End of band structure calculation
+
+     Number of k-points >= 100: set verbosity='high' to print the bands.
+
+     Writing all to output data dir ./Si_out/si.save/ :
+     XML data file, pseudopotentials, collected wavefunctions
+ 
+     init_run     :      0.23s CPU      0.97s WALL (       1 calls)
+     electrons    :     40.76s CPU    112.60s WALL (       1 calls)
+
+     Called by init_run:
+     wfcinit      :      0.02s CPU      0.10s WALL (       1 calls)
+     potinit      :      0.07s CPU      0.48s WALL (       1 calls)
+     hinit0       :      0.10s CPU      0.30s WALL (       1 calls)
+
+     Called by electrons:
+     c_bands      :     40.76s CPU    112.60s WALL (       1 calls)
+     v_of_rho     :      0.07s CPU      0.47s WALL (       1 calls)
+
+     Called by c_bands:
+     init_us_2    :      0.23s CPU      0.59s WALL (     151 calls)
+     cegterg      :     39.25s CPU    107.92s WALL (     330 calls)
+
+     Called by *egterg:
+     cdiaghg      :      4.56s CPU     10.87s WALL (    5514 calls)
+                                        9.97s GPU  (    5514 calls)
+     h_psi        :     19.28s CPU     54.68s WALL (    5844 calls)
+                                       53.65s GPU  (    5844 calls)
+     g_psi        :      0.04s CPU      1.19s WALL (    5363 calls)
+                                        0.11s GPU  (    5363 calls)
+
+     Called by h_psi:
+     h_psi:calbec :      0.38s CPU      1.63s WALL (    5844 calls)
+                                        0.89s GPU  (    5844 calls)
+     vloc_psi     :     13.82s CPU     42.35s WALL (    5844 calls)
+                                       41.53s GPU  (    5844 calls)
+     add_vuspsi   :      2.43s CPU      6.30s WALL (    5844 calls)
+                                        5.38s GPU  (    5844 calls)
+
+     General routines
+     calbec       :      0.35s CPU      0.79s WALL (    5844 calls)
+     fft          :      0.04s CPU      0.16s WALL (      10 calls)
+                                        0.16s GPU  (      10 calls)
+     fftw         :      0.39s CPU      2.81s WALL (   17330 calls)
+                                        0.88s GPU  (   17330 calls)
+     davcio       :      0.05s CPU      0.14s WALL (     302 calls)
+ 
+     Parallel routines
+ 
+     PWSCF        :     43.61s CPU   2m 6.65s WALL
+
+ 
+   This run was terminated on:  11:47:42  30Nov2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

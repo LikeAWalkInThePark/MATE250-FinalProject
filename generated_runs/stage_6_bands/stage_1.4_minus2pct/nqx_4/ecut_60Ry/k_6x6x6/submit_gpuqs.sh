@@ -17,4 +17,5 @@ export OMP_PROC_BIND=close
 module load nvidia/nvhpc/24.11
 module load quantumespresso/7.4.1
 
-mpirun -n $SLURM_NTASKS pw.x < si.bands.in > si.bands.out
+mpirun -n "$SLURM_NTASKS" pw.x < si.bands.in > si.bands.out && \
+mpirun -n "$SLURM_NTASKS" bands.x < si.band.x.in > si.bands.x.out

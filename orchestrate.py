@@ -593,10 +593,7 @@ def bands_input(
     text = replace_assignment(template, "pseudo_dir", pseudo_dir)
     text = replace_assignment(text, "ecutwfc", f"{ecut:g}")
     text = replace_assignment(text, "ecutrho", f"{4.0 * ecut:g}")
-    text = ensure_assignment(text, "input_dft", "'HSE'")
-    text = ensure_assignment(text, "nqx1", str(nqx))
-    text = ensure_assignment(text, "nqx2", str(nqx))
-    text = ensure_assignment(text, "nqx3", str(nqx))
+    text = ensure_assignment(text, "input_dft", "'PBE'")
     formatted_cell = [
         f"  {row[0]:.9f}   {row[1]:.9f}   {row[2]:.9f}" for row in cell_rows
     ]

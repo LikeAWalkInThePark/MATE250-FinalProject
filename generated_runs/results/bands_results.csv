@@ -1,0 +1,11 @@
+strain_percent,nqx,ecut_Ry,kpoint_grid,status,run_directory
+0.0,3,45.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.0_0pct/nqx_3/ecut_45Ry/k_6x6x6
+0.0,4,70.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.0_0pct/nqx_4/ecut_70Ry/k_6x6x6
+1.0,3,45.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.1_plus1pct/nqx_3/ecut_45Ry/k_6x6x6
+1.0,4,70.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.1_plus1pct/nqx_4/ecut_70Ry/k_6x6x6
+2.0,3,45.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.2_plus2pct/nqx_3/ecut_45Ry/k_6x6x6
+2.0,4,70.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.2_plus2pct/nqx_4/ecut_70Ry/k_6x6x6
+-1.0,3,45.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.3_minus1pct/nqx_3/ecut_45Ry/k_6x6x6
+-1.0,4,60.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.3_minus1pct/nqx_4/ecut_60Ry/k_6x6x6
+-2.0,3,45.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.4_minus2pct/nqx_3/ecut_45Ry/k_6x6x6
+-2.0,4,60.0,6x6x6,missing,/fs/atipa/home/019124326/MATE250/FinalProject/MATE250-FinalProject/generated_runs/stage_6_bands/stage_1.4_minus2pct/nqx_4/ecut_60Ry/k_6x6x6

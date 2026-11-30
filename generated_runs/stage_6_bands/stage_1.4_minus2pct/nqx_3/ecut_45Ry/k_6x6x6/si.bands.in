@@ -12,10 +12,7 @@
   nbnd           = 20,
   ecutwfc        = 45,
   ecutrho        = 180,
-  input_dft      = 'HSE',
-  nqx1           = 3,
-  nqx2           = 3,
-  nqx3           = 3,
+  input_dft      = 'PBE',
 /
 
 &ELECTRONS
