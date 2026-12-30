@@ -1,0 +1,1048 @@
+
+     Program PWSCF v.7.5 starts on 29Nov2026 at 10:42:10 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI & OpenMP), running on       2 processor cores
+     Number of MPI processes:                 1
+     Threads/MPI process:                     2
+
+     MPI processes distributed on     1 nodes
+     257027 MiB available memory on the printing compute node when the environment starts
+ 
+     Waiting for input...
+     Reading input from standard input
+
+     Current dimensions of program PWSCF are:
+     Max number of different atomic species (ntypx) = 10
+     Max number of k-points (npk) =  40000
+     Max angular momentum in pseudopotentials (lmaxx) =  4
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= HSE
+                           (   1   4  12   4   0   0   0)
+     EXX-fraction              =        0.25
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+     Message from routine setup:
+     using ibrav=0 with symmetry is DISCOURAGED, use correct ibrav instead
+ 
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+     EXX: q-point mesh:     3    3    3
+     EXX: setup a grid of 189 q-points centered on each k-point
+     (set verbosity='high' to see the list)
+ 
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         649     649    199                10777    10777    1837
+ 
+     Using Slab Decomposition
+ 
+
+
+     bravais-lattice index     =            0
+     lattice parameter (alat)  =       7.1719  a.u.
+     unit-cell volume          =     260.8462 (a.u.)^3
+     number of atoms/cell      =            2
+     number of atomic types    =            1
+     number of electrons       =         8.00
+     number of Kohn-Sham states=            8
+     kinetic-energy cutoff     =      45.0000  Ry
+     charge density cutoff     =     180.0000  Ry
+     cutoff for Fock operator  =     180.0000  Ry
+     scf convergence threshold =      1.0E-10
+     mixing beta               =       0.7000
+     number of iterations used =            8  plain     mixing
+     Exchange-correlation= HSE
+                           (   1   4  12   4   0   0   0)
+     EXX-fraction              =        0.25
+
+     GPU acceleration is ACTIVE.  1 visible GPUs per MPI rank
+     GPU-aware MPI enabled
+
+
+     celldm(1)=   7.171883  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (   0.000000   0.707107   0.707107 )  
+               a(2) = (   0.707107   0.000000   0.707107 )  
+               a(3) = (   0.707107   0.707107   0.000000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = ( -0.707107  0.707107  0.707107 )  
+               b(2) = (  0.707107 -0.707107  0.707107 )  
+               b(3) = (  0.707107  0.707107 -0.707107 )  
+
+
+     PseudoPot. # 1 for Si read from file:
+     ../../../ReferenceFiles/Si_ONCV_PBE-1.2.upf
+     MD5 check sum: 7f029a58b69e3aa87b46a36c608bf45e
+     Pseudo is Norm-conserving, Zval =  4.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of  602 points,  4 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+
+     atomic species   valence    mass     pseudopotential
+     Si                4.00    28.08600     Si( 1.00)
+
+     48 Sym. Ops., with inversion, found (24 have fractional translation)
+
+
+
+   Cartesian axes
+
+     site n.     atom                  positions (alat units)
+         1        Si     tau(   1) = (   0.0000000   0.0000000   0.0000000  )
+         2        Si     tau(   2) = (   0.3535534   0.3535534   0.3535534  )
+
+     number of k points=    16
+                       cart. coord. in units 2pi/alat
+        k(    1) = (   0.0000000   0.0000000   0.0000000), wk =   0.0092593
+        k(    2) = (   0.1178511   0.1178511  -0.1178511), wk =   0.0740741
+        k(    3) = (   0.2357023   0.2357023  -0.2357023), wk =   0.0740741
+        k(    4) = (  -0.3535534  -0.3535534   0.3535534), wk =   0.0370370
+        k(    5) = (   0.2357023   0.0000000  -0.0000000), wk =   0.0555556
+        k(    6) = (   0.3535534   0.1178511  -0.1178511), wk =   0.2222222
+        k(    7) = (  -0.2357023  -0.4714045   0.4714045), wk =   0.2222222
+        k(    8) = (  -0.1178511  -0.3535534   0.3535534), wk =   0.2222222
+        k(    9) = (   0.0000000  -0.2357023   0.2357023), wk =   0.1111111
+        k(   10) = (   0.4714045   0.0000000  -0.0000000), wk =   0.0555556
+        k(   11) = (  -0.1178511  -0.5892557   0.5892557), wk =   0.2222222
+        k(   12) = (  -0.0000000  -0.4714045   0.4714045), wk =   0.1111111
+        k(   13) = (  -0.7071068   0.0000000   0.0000000), wk =   0.0277778
+        k(   14) = (  -0.2357023  -0.4714045   0.7071068), wk =   0.2222222
+        k(   15) = (  -0.1178511  -0.3535534   0.5892557), wk =   0.2222222
+        k(   16) = (  -0.7071068   0.2357023   0.0000000), wk =   0.1111111
+
+     Dense  grid:    10777 G-vectors     FFT dimensions: (  32,  32,  32)
+
+     Estimated max dynamical RAM per process >     505.58 MB
+     EXX: ACE will be initialized later
+
+     Initial potential from superposition of free atoms
+
+     starting charge       7.9075, renormalised to       8.0000
+     Starting wfcs are random
+
+     total cpu time spent up to now is        0.3 secs
+
+     per-process dynamical memory:   412.5 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.00E-02,  avg # of iterations =  7.9
+
+     Threshold (ethr) on eigenvalues was too large:
+     Diagonalizing with lowered threshold
+
+     Davidson diagonalization with overlap
+     ethr =  6.88E-04,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is        0.5 secs
+
+     total energy              =     -15.75819492 Ry
+     estimated scf accuracy    <       0.05701342 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  7.13E-04,  avg # of iterations =  1.1
+
+     total cpu time spent up to now is        0.6 secs
+
+     total energy              =     -15.76121985 Ry
+     estimated scf accuracy    <       0.00209449 Ry
+
+     iteration #  3     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  2.62E-05,  avg # of iterations =  4.7
+
+     total cpu time spent up to now is        0.7 secs
+
+     total energy              =     -15.76140703 Ry
+     estimated scf accuracy    <       0.00004703 Ry
+
+     iteration #  4     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  5.88E-07,  avg # of iterations =  4.9
+
+     total cpu time spent up to now is        0.8 secs
+
+     total energy              =     -15.76142155 Ry
+     estimated scf accuracy    <       0.00000012 Ry
+
+     iteration #  5     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.48E-09,  avg # of iterations =  3.9
+
+     total cpu time spent up to now is        0.9 secs
+
+     total energy              =     -15.76142193 Ry
+     estimated scf accuracy    <          6.0E-09 Ry
+
+     iteration #  6     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  7.48E-11,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is        0.9 secs
+
+     total energy              =     -15.76142193 Ry
+     estimated scf accuracy    <          2.8E-10 Ry
+
+     iteration #  7     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  3.55E-12,  avg # of iterations =  2.4
+
+     total cpu time spent up to now is        1.0 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -5.6016   6.6050   6.6050   6.6050   9.1761   9.1761   9.1761  10.3457
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.2294   4.1942   6.1422   6.1422   9.0470   9.8406   9.8406  12.3488
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -4.1798   1.1641   5.5829   5.5829   8.4672  10.1022  10.1022  14.6009
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -3.1811  -0.5321   5.3827   5.3827   8.2414   9.9100   9.9100  14.3603
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -5.1029   4.5918   5.3711   5.3711   8.2850  11.0096  11.0126  11.0126
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -4.2617   2.1133   4.5650   4.8056   8.5482  10.7234  11.1708  11.7317
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -3.0221  -0.1363   3.7596   4.7797   8.6270  10.7933  11.2345  13.1003
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -3.4246   0.4874   3.4718   5.2768   9.0770  10.7770  10.8437  13.9325
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -4.6227   2.8546   4.1063   6.0327   9.7319  10.1942  10.4935  12.3908
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -3.6392   1.5607   4.1143   4.1143   7.2637   8.5195  13.9979  13.9979
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -2.4350  -0.0392   2.8430   3.9758   7.5919   9.2919  14.1480  14.2553
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -2.2230  -0.2595   2.0283   4.4331   8.1159  12.4063  13.1857  13.8445
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -1.3289  -1.3289   3.6690   3.6690   7.2229   7.2229  17.0058  17.0063
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -3.2384   0.9024   2.9106   4.2324   9.4567  10.2767  10.9253  13.7830
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -2.2115  -0.3442   2.4615   3.7440   9.9220  10.2094  12.7434  13.2425
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -1.1975  -1.1975   2.8267   2.8267   9.3285   9.3285  13.4719  13.4719
+
+     highest occupied, lowest unoccupied level (ev):     6.6050    7.2229
+
+!    total energy              =     -15.76142193 Ry
+     estimated scf accuracy    <          5.2E-12 Ry
+
+     convergence has been achieved in   7 iterations
+
+     Using ACE for calculation of exact exchange
+
+     EXX grid:    10777 G-vectors     FFT dimensions: (  32,  32,  32)
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is        3.0 secs
+
+     per-process dynamical memory:  1254.5 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  3.55E-12,  avg # of iterations =  9.9
+
+     total cpu time spent up to now is        3.2 secs
+
+     total energy              =     -15.76583681 Ry
+     estimated scf accuracy    <       0.00006407 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  8.01E-07,  avg # of iterations =  1.1
+
+     total cpu time spent up to now is        3.3 secs
+
+     total energy              =     -15.76583746 Ry
+     estimated scf accuracy    <       0.00000436 Ry
+
+     iteration #  3     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  5.45E-08,  avg # of iterations =  1.0
+
+     total cpu time spent up to now is        3.3 secs
+
+     total energy              =     -15.76583762 Ry
+     estimated scf accuracy    <       0.00000001 Ry
+
+     iteration #  4     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.44E-10,  avg # of iterations =  2.4
+
+     total cpu time spent up to now is        3.4 secs
+
+     total energy              =     -15.76583762 Ry
+     estimated scf accuracy    <          1.7E-10 Ry
+
+     iteration #  5     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  2.17E-12,  avg # of iterations =  2.9
+
+     total cpu time spent up to now is        3.5 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2927   6.2102   6.2102   6.2102   9.5741   9.5741   9.5741  10.9612
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8839   3.7586   5.7528   5.7528   9.4945  10.2512  10.2513  12.9673
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7221   0.2574   5.1078   5.1079   8.8593  10.5605  10.5605  15.3254
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.6041  -1.7164   4.8412   4.8412   8.6381  10.3392  10.3392  14.9065
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7429   4.2026   4.9435   4.9435   8.6372  11.4751  11.4751  11.5696
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8111   1.3553   4.1507   4.2870   8.8827  11.1838  11.6670  12.2401
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4399  -1.2396   3.2458   4.2220   8.9832  11.2331  11.7069  13.7460
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8895  -0.5204   2.9193   4.8021   9.4937  11.1966  11.3005  14.6073
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2140   2.2133   3.6439   5.6525  10.2386  10.6249  10.8794  12.9574
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1141   0.6978   3.4880   3.4880   7.5081   8.8654  14.7358  14.7358
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7829  -1.1176   2.1792   3.2997   7.8481   9.5916  14.8896  15.0116
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5470  -1.3558   1.2799   3.8469   8.4383  12.9141  13.9141  14.5634
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5614  -2.5614   2.9280   2.9280   7.4444   7.4444  17.9964  17.9967
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6802  -0.0353   2.2578   3.7498   9.7808  10.6384  11.4244  14.5044
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5413  -1.4450   1.7606   3.1994  10.2552  10.6202  13.3099  13.9412
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4078  -2.4078   2.1533   2.1533   9.6249   9.6249  14.1576  14.1577
+
+     highest occupied, lowest unoccupied level (ev):     6.2102    7.4444
+
+!    total energy              =     -15.76583762 Ry
+     estimated scf accuracy    <          1.5E-11 Ry
+
+     convergence has been achieved in   5 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     total energy              =     -15.76597653 Ry
+     Harris-Foulkes estimate   =     -15.76597653 Ry
+     est. exchange err (dexx)  =       0.00013891 Ry
+     - averaged Fock potential =       1.67879571 Ry
+     + Fock energy (ACE)       =      -0.84103141 Ry
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is        5.2 secs
+
+     per-process dynamical memory:  1258.6 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  2.17E-12,  avg # of iterations =  8.3
+
+     total cpu time spent up to now is        5.4 secs
+
+     total energy              =     -15.76599496 Ry
+     estimated scf accuracy    <       0.00000295 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  3.69E-08,  avg # of iterations =  1.0
+
+     total cpu time spent up to now is        5.4 secs
+
+     total energy              =     -15.76599511 Ry
+     estimated scf accuracy    <       0.00000010 Ry
+
+     iteration #  3     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.29E-09,  avg # of iterations =  1.3
+
+     total cpu time spent up to now is        5.5 secs
+
+     total energy              =     -15.76599511 Ry
+     estimated scf accuracy    <          1.7E-09 Ry
+
+     iteration #  4     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  2.11E-11,  avg # of iterations =  2.1
+
+     total cpu time spent up to now is        5.5 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2873   6.1841   6.1842   6.1843   9.5931   9.5932   9.5933  10.9871
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8785   3.7528   5.7333   5.7333   9.5117  10.2637  10.2637  12.9798
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7181   0.2583   5.0893   5.0894   8.8761  10.5718  10.5718  15.3256
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.6002  -1.7105   4.8264   4.8264   8.6587  10.3500  10.3500  14.9131
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7378   4.1975   4.9301   4.9301   8.6524  11.4805  11.4805  11.5803
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8070   1.3534   4.1455   4.2755   8.8944  11.1908  11.6725  12.2444
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4354  -1.2351   3.2410   4.2108   8.9961  11.2383  11.7125  13.7521
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8850  -0.5175   2.9157   4.7864   9.5072  11.2000  11.3089  14.6082
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2090   2.2095   3.6403   5.6342  10.2541  10.6361  10.8816  12.9654
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1119   0.6938   3.4793   3.4794   7.5256   8.8778  14.7377  14.7377
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7796  -1.1151   2.1766   3.2916   7.8630   9.5979  14.8927  15.0165
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5457  -1.3556   1.2809   3.8342   8.4520  12.9102  13.9236  14.5686
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5574  -2.5574   2.9215   2.9215   7.4597   7.4597  18.0026  18.0028
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6761  -0.0344   2.2563   3.7434   9.7874  10.6418  11.4333  14.5067
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5375  -1.4427   1.7588   3.1943  10.2584  10.6269  13.3100  13.9504
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4039  -2.4039   2.1504   2.1504   9.6311   9.6311  14.1629  14.1629
+
+     highest occupied, lowest unoccupied level (ev):     6.1843    7.4597
+
+!    total energy              =     -15.76599511 Ry
+     estimated scf accuracy    <          2.2E-11 Ry
+
+     convergence has been achieved in   4 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     total energy              =     -15.76599801 Ry
+     Harris-Foulkes estimate   =     -15.76599801 Ry
+     est. exchange err (dexx)  =       0.00000290 Ry
+     - averaged Fock potential =       1.68258169 Ry
+     + Fock energy (ACE)       =      -0.84155318 Ry
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is        7.3 secs
+
+     per-process dynamical memory:  1258.6 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  2.11E-11,  avg # of iterations =  5.2
+
+     total cpu time spent up to now is        7.4 secs
+
+     total energy              =     -15.76599846 Ry
+     estimated scf accuracy    <       0.00000012 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.45E-09,  avg # of iterations =  1.1
+
+     total cpu time spent up to now is        7.4 secs
+
+     total energy              =     -15.76599847 Ry
+     estimated scf accuracy    <          2.7E-09 Ry
+
+     iteration #  3     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  3.44E-11,  avg # of iterations =  1.6
+
+     total cpu time spent up to now is        7.5 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2867   6.1808   6.1808   6.1808   9.5958   9.5959   9.5959  10.9904
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8778   3.7519   5.7309   5.7309   9.5137  10.2656  10.2656  12.9816
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7176   0.2584   5.0872   5.0872   8.8781  10.5736  10.5736  15.3247
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.5998  -1.7097   4.8250   4.8250   8.6610  10.3516  10.3516  14.9140
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7371   4.1964   4.9287   4.9287   8.6539  11.4815  11.4815  11.5816
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8063   1.3529   4.1449   4.2742   8.8958  11.1920  11.6734  12.2454
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4348  -1.2345   3.2404   4.2099   8.9975  11.2391  11.7137  13.7530
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8843  -0.5171   2.9152   4.7847   9.5089  11.2005  11.3105  14.6084
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2083   2.2089   3.6397   5.6322  10.2559  10.6381  10.8817  12.9667
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1115   0.6931   3.4785   3.4785   7.5278   8.8796  14.7381  14.7381
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7792  -1.1147   2.1763   3.2910   7.8649   9.5989  14.8934  15.0172
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5455  -1.3556   1.2812   3.8330   8.4539  12.9094  13.9253  14.5694
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5569  -2.5569   2.9213   2.9213   7.4612   7.4612  18.0039  18.0040
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6755  -0.0343   2.2561   3.7426   9.7884  10.6423  11.4349  14.5071
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5369  -1.4424   1.7587   3.1937  10.2590  10.6280  13.3100  13.9517
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4034  -2.4034   2.1501   2.1501   9.6321   9.6321  14.1638  14.1638
+
+     highest occupied, lowest unoccupied level (ev):     6.1808    7.4612
+
+!    total energy              =     -15.76599847 Ry
+     estimated scf accuracy    <          6.0E-11 Ry
+
+     convergence has been achieved in   3 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     total energy              =     -15.76599856 Ry
+     Harris-Foulkes estimate   =     -15.76599856 Ry
+     est. exchange err (dexx)  =       0.00000009 Ry
+     - averaged Fock potential =       1.68319816 Ry
+     + Fock energy (ACE)       =      -0.84164507 Ry
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is        9.2 secs
+
+     per-process dynamical memory:  1258.6 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  3.44E-11,  avg # of iterations =  3.5
+
+     total cpu time spent up to now is        9.3 secs
+
+     total energy              =     -15.76599857 Ry
+     estimated scf accuracy    <          3.9E-09 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  4.84E-11,  avg # of iterations =  1.0
+
+     total cpu time spent up to now is        9.4 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2866   6.1802   6.1802   6.1803   9.5963   9.5963   9.5963  10.9909
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8777   3.7518   5.7305   5.7305   9.5139  10.2659  10.2659  12.9819
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7175   0.2583   5.0868   5.0868   8.8784  10.5740  10.5740  15.3224
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.5998  -1.7096   4.8248   4.8248   8.6613  10.3519  10.3519  14.9141
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7370   4.1962   4.9285   4.9285   8.6541  11.4817  11.4817  11.5818
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8062   1.3528   4.1448   4.2740   8.8960  11.1922  11.6735  12.2456
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4347  -1.2344   3.2403   4.2098   8.9977  11.2392  11.7140  13.7531
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8843  -0.5170   2.9152   4.7844   9.5091  11.2006  11.3109  14.6084
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2082   2.2088   3.6396   5.6320  10.2561  10.6385  10.8817  12.9670
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1114   0.6930   3.4784   3.4784   7.5281   8.8799  14.7382  14.7382
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7791  -1.1146   2.1762   3.2909   7.8651   9.5991  14.8935  15.0173
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5455  -1.3556   1.2813   3.8328   8.4542  12.9092  13.9256  14.5695
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5568  -2.5568   2.9213   2.9213   7.4615   7.4615  18.0042  18.0042
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6754  -0.0343   2.2561   3.7424   9.7886  10.6424  11.4352  14.5071
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5368  -1.4424   1.7588   3.1936  10.2591  10.6282  13.3100  13.9519
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4033  -2.4033   2.1501   2.1501   9.6323   9.6323  14.1639  14.1639
+
+     highest occupied, lowest unoccupied level (ev):     6.1803    7.4615
+
+!    total energy              =     -15.76599857 Ry
+     estimated scf accuracy    <          8.0E-11 Ry
+
+     convergence has been achieved in   2 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     total energy              =     -15.76599858 Ry
+     Harris-Foulkes estimate   =     -15.76599858 Ry
+     est. exchange err (dexx)  =          5.0E-09 Ry
+     - averaged Fock potential =       1.68330646 Ry
+     + Fock energy (ACE)       =      -0.84166139 Ry
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is       11.1 secs
+
+     per-process dynamical memory:  1258.6 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  4.84E-11,  avg # of iterations =  2.1
+
+     Threshold (ethr) on eigenvalues was too large:
+     Diagonalizing with lowered threshold
+
+     Davidson diagonalization with overlap
+     ethr =  1.24E-12,  avg # of iterations =  2.0
+
+     total cpu time spent up to now is       11.2 secs
+
+     total energy              =     -15.76599858 Ry
+     estimated scf accuracy    <          1.0E-10 Ry
+
+     iteration #  2     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.25E-12,  avg # of iterations =  1.0
+
+     total cpu time spent up to now is       11.3 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2866   6.1802   6.1802   6.1802   9.5964   9.5964   9.5964  10.9909
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8777   3.7517   5.7305   5.7305   9.5139  10.2660  10.2660  12.9819
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7175   0.2584   5.0868   5.0868   8.8785  10.5740  10.5740  15.3178
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.5998  -1.7095   4.8248   4.8248   8.6613  10.3519  10.3519  14.9141
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7369   4.1961   4.9285   4.9285   8.6542  11.4817  11.4817  11.5818
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8062   1.3528   4.1448   4.2740   8.8961  11.1922  11.6736  12.2456
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4347  -1.2344   3.2403   4.2098   8.9978  11.2392  11.7140  13.7532
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8842  -0.5170   2.9152   4.7844   9.5092  11.2006  11.3109  14.6083
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2082   2.2088   3.6396   5.6319  10.2561  10.6386  10.8818  12.9670
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1114   0.6930   3.4784   3.4784   7.5282   8.8800  14.7382  14.7382
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7791  -1.1146   2.1762   3.2909   7.8652   9.5991  14.8935  15.0173
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5455  -1.3556   1.2813   3.8328   8.4542  12.9092  13.9256  14.5696
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5568  -2.5568   2.9214   2.9214   7.4615   7.4615  18.0042  18.0042
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6753  -0.0343   2.2561   3.7424   9.7886  10.6425  11.4352  14.5071
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5368  -1.4424   1.7588   3.1936  10.2591  10.6282  13.3100  13.9520
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4033  -2.4033   2.1501   2.1501   9.6323   9.6323  14.1639  14.1639
+
+     highest occupied, lowest unoccupied level (ev):     6.1802    7.4615
+
+!    total energy              =     -15.76599858 Ry
+     estimated scf accuracy    <          1.7E-12 Ry
+
+     convergence has been achieved in   2 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+     total energy              =     -15.76599858 Ry
+     Harris-Foulkes estimate   =     -15.76599858 Ry
+     est. exchange err (dexx)  =          4.7E-10 Ry
+     - averaged Fock potential =       1.68332536 Ry
+     + Fock energy (ACE)       =      -0.84166397 Ry
+
+     EXX: now go back to refine exchange calculation
+
+     total cpu time spent up to now is       13.0 secs
+
+     per-process dynamical memory:  1258.6 Mb
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    45.00 Ry     beta= 0.70
+     Davidson diagonalization with overlap
+     ethr =  1.25E-12,  avg # of iterations =  2.3
+
+     Threshold (ethr) on eigenvalues was too large:
+     Diagonalizing with lowered threshold
+
+     Davidson diagonalization with overlap
+     ethr =  1.00E-13,  avg # of iterations =  1.2
+
+     total cpu time spent up to now is       13.1 secs
+
+     End of self-consistent calculation
+
+          k = 0.0000 0.0000 0.0000 (  1363 PWs)   bands (ev):
+
+    -7.2866   6.1802   6.1802   6.1802   9.5964   9.5964   9.5964  10.9909
+
+          k = 0.1179 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -6.8777   3.7517   5.7305   5.7305   9.5139  10.2660  10.2660  12.9820
+
+          k = 0.2357 0.2357-0.2357 (  1326 PWs)   bands (ev):
+
+    -5.7175   0.2583   5.0868   5.0868   8.8785  10.5740  10.5740  15.3114
+
+          k =-0.3536-0.3536 0.3536 (  1350 PWs)   bands (ev):
+
+    -4.5998  -1.7095   4.8248   4.8248   8.6613  10.3520  10.3520  14.9141
+
+          k = 0.2357 0.0000-0.0000 (  1327 PWs)   bands (ev):
+
+    -6.7369   4.1961   4.9285   4.9285   8.6542  11.4817  11.4817  11.5818
+
+          k = 0.3536 0.1179-0.1179 (  1330 PWs)   bands (ev):
+
+    -5.8062   1.3528   4.1448   4.2740   8.8961  11.1922  11.6736  12.2457
+
+          k =-0.2357-0.4714 0.4714 (  1336 PWs)   bands (ev):
+
+    -4.4347  -1.2344   3.2403   4.2098   8.9978  11.2393  11.7140  13.7532
+
+          k =-0.1179-0.3536 0.3536 (  1338 PWs)   bands (ev):
+
+    -4.8842  -0.5170   2.9152   4.7843   9.5092  11.2006  11.3109  14.6083
+
+          k = 0.0000-0.2357 0.2357 (  1341 PWs)   bands (ev):
+
+    -6.2082   2.2087   3.6396   5.6319  10.2561  10.6386  10.8818  12.9670
+
+          k = 0.4714 0.0000-0.0000 (  1331 PWs)   bands (ev):
+
+    -5.1114   0.6929   3.4784   3.4784   7.5282   8.8800  14.7382  14.7382
+
+          k =-0.1179-0.5893 0.5893 (  1325 PWs)   bands (ev):
+
+    -3.7791  -1.1146   2.1762   3.2909   7.8652   9.5991  14.8935  15.0173
+
+          k =-0.0000-0.4714 0.4714 (  1316 PWs)   bands (ev):
+
+    -3.5455  -1.3556   1.2813   3.8328   8.4542  12.9092  13.9256  14.5696
+
+          k =-0.7071 0.0000 0.0000 (  1338 PWs)   bands (ev):
+
+    -2.5568  -2.5568   2.9214   2.9214   7.4615   7.4615  18.0042  18.0042
+
+          k =-0.2357-0.4714 0.7071 (  1329 PWs)   bands (ev):
+
+    -4.6753  -0.0343   2.2561   3.7424   9.7886  10.6425  11.4352  14.5071
+
+          k =-0.1179-0.3536 0.5893 (  1324 PWs)   bands (ev):
+
+    -3.5368  -1.4424   1.7588   3.1936  10.2591  10.6282  13.3100  13.9520
+
+          k =-0.7071 0.2357 0.0000 (  1324 PWs)   bands (ev):
+
+    -2.4033  -2.4033   2.1501   2.1501   9.6323   9.6323  14.1639  14.1639
+
+     highest occupied, lowest unoccupied level (ev):     6.1802    7.4615
+
+!    total energy              =     -15.76599858 Ry
+     estimated scf accuracy    <          2.7E-12 Ry
+
+     convergence has been achieved in   1 iterations
+
+     Using ACE for calculation of exact exchange
+     ACE projected onto     8 (nbndproj) and applied to     8 (nbnd) bands
+
+!!   total energy              =     -15.76599858 Ry
+     Harris-Foulkes estimate   =     -15.76599858 Ry
+     est. exchange err (dexx)  =          7.1E-11 Ry
+     - averaged Fock potential =       1.68332843 Ry
+     + Fock energy (ACE)       =      -0.84166446 Ry
+
+     EXX self-consistency reached
+
+     Writing all to output data dir ./Si_out/si.save/ :
+     XML data file, charge density, pseudopotentials, collected wavefunctions
+ 
+     init_run     :      0.15s CPU      0.27s WALL (       1 calls)
+     electrons    :      1.99s CPU      2.15s WALL (       7 calls)
+
+     Called by init_run:
+     aceinit0     :      0.00s CPU      0.00s WALL (       1 calls)
+     wfcinit      :      0.09s CPU      0.16s WALL (       1 calls)
+     potinit      :      0.01s CPU      0.01s WALL (       1 calls)
+     hinit0       :      0.04s CPU      0.04s WALL (       1 calls)
+
+     Called by electrons:
+     c_bands      :      1.73s CPU      1.78s WALL (      27 calls)
+     sum_band     :      0.19s CPU      0.19s WALL (      27 calls)
+     v_of_rho     :      0.04s CPU      0.04s WALL (      26 calls)
+     mix_rho      :      0.03s CPU      0.03s WALL (      27 calls)
+
+     Called by c_bands:
+     init_us_2    :      0.15s CPU      0.15s WALL (     880 calls)
+     cegterg      :      1.52s CPU      1.58s WALL (     432 calls)
+
+     Called by *egterg:
+     cdiaghg      :      0.34s CPU      0.40s WALL (    1564 calls)
+                                        0.39s GPU  (    1564 calls)
+     h_psi        :      0.73s CPU      0.79s WALL (    1724 calls)
+     g_psi        :      0.02s CPU      0.02s WALL (    1276 calls)
+
+     Called by h_psi:
+     h_psi:calbec :      0.10s CPU      0.15s WALL (    1724 calls)
+     vloc_psi     :      0.36s CPU      0.36s WALL (    1724 calls)
+                                        0.35s GPU  (    1724 calls)
+     add_vuspsi   :      0.11s CPU      0.13s WALL (    1724 calls)
+
+     General routines
+     calbec       :      0.12s CPU      0.16s WALL (    1836 calls)
+     fft          :      0.00s CPU      0.01s WALL (     254 calls)
+                                        0.01s GPU  (     254 calls)
+     ffts         :      0.00s CPU      0.00s WALL (      27 calls)
+                                        0.00s GPU  (      27 calls)
+     fftw         :      0.08s CPU      0.12s WALL (    3880 calls)
+                                        0.11s GPU  (    3880 calls)
+     fftc         :      1.25s CPU      2.47s WALL (   96768 calls)
+                                        1.84s GPU  (   96768 calls)
+     fftcw        :      0.40s CPU      0.27s WALL (    2688 calls)
+                                        0.03s GPU  (    1792 calls)
+ 
+     Parallel routines
+
+     EXX routines
+     exx_grid     :      0.00s CPU      0.00s WALL (       1 calls)
+     exxinit      :      5.32s CPU      3.21s WALL (       7 calls)
+     vexx         :      9.64s CPU      9.15s WALL (     112 calls)
+     matcalc      :      0.11s CPU      0.11s WALL (    1646 calls)
+                                        0.08s GPU  (    1534 calls)
+     aceupdate    :      0.01s CPU      0.01s WALL (     112 calls)
+     vexxace      :      0.13s CPU      0.15s WALL (    1326 calls)
+                                        0.14s GPU  (    1326 calls)
+     aceinit      :      9.68s CPU      9.18s WALL (     112 calls)
+ 
+     PWSCF        :     17.25s CPU     15.05s WALL
+
+ 
+   This run was terminated on:  10:42:25  29Nov2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

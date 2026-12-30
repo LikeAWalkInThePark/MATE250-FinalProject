@@ -1,0 +1,7 @@
+nominal_strain_percent,calculation,functional,lattice_constant_A,relaxed_lattice_constant_A,si_si_distance_A,relaxed_si_si_distance_A,total_energy_Ry,mesh_gap_eV,job_done,run_dir
+-2,scf,HSE,5.367219,,2.324074,,-15.76599858,1.281300,yes,generated_runs/ground_state_a0/minus2pct
+-1,scf,HSE,5.421987,,2.347789,,-15.76764431,1.339400,yes,generated_runs/ground_state_a0/minus1pct
+0,scf,HSE,5.476754,,2.371504,,-15.76758460,1.393200,yes,generated_runs/ground_state_a0/n0pct
+1,scf,HSE,5.531522,,2.395219,,-15.76597594,1.443100,yes,generated_runs/ground_state_a0/plus1pct
+2,scf,HSE,5.586289,,2.418934,,-15.76296096,1.488200,yes,generated_runs/ground_state_a0/plus2pct
+,vc-relax,,5.469533,,2.368377,2.371504,-15.76620577,0.641900,yes,generated_runs/ground_state_a0

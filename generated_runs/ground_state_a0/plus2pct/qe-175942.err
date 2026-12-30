@@ -1,0 +1,3 @@
+Loading Quantum ESPRESSO 7.5.1 ...
+Selected QE variant: gpu
+slurmstepd-g27: error: *** JOB 175942 ON g27 CANCELLED AT 2026-12-01T10:54:22 DUE TO TIME LIMIT ***

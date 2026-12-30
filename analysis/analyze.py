@@ -36,12 +36,21 @@ BOHR_TO_ANGSTROM = 0.529177249
 ECUT_TOLERANCE_RY = 1.0e-4
 KPOINT_TOLERANCE_RY = 1.0e-2
 
-STAGE_ORDER = {"ecut": 0, "kpoint": 1, "vcrelax": 2, "bands": 3}
+STAGE_ORDER = {
+    "ecut": 0,
+    "kpoint": 1,
+    "vcrelax": 2,
+    "final_scf": 3,
+    "bands": 4,
+    "ground_state": 5,
+}
 STAGE_LABELS = {
     "ecut": "Stage 1 cutoff sweep",
     "kpoint": "Stage 2 k-point sweep",
     "vcrelax": "Stage 3 fixed-cell relax",
-    "bands": "Band path",
+    "final_scf": "Stage 5 final SCF",
+    "bands": "Stage 6 band path",
+    "ground_state": "Relaxed-a0 series",
 }
 
 INPUT_NAMES = ("si.scf.in", "si.opt.in", "si.bands.in")
@@ -52,8 +61,17 @@ FIGURE_NAMES = (
     "structure_vs_strain.png",
     "energy_vs_strain.png",
     "energy_vs_strain_common_ecut.png",
+    "energy_vs_strain_final_scf.png",
     "gap_vs_strain.png",
+    "band_structures.png",
+    "effective_mass_vs_strain.png",
+    "relative_conductivity_vs_strain.png",
 )
+# hbar^2 / (2 m_e), so a fit E = a (dk)^2 + ... has m/m_e = this constant / a.
+HBAR2_OVER_2ME = 3.809982
+MASS_WINDOW_AINV = 0.16
+BAND_LABELS = ("Gamma", "X", "W", "K", "Gamma", "L")
+SIMPLE_STRAIN = re.compile(r"^(?:n0pct|plus(\d+)pct|minus(\d+)pct)$")
 
 STRAIN_DIRECTORY = re.compile(
     r"^stage_\d+\.\d+_(?:0pct|plus(\d+)pct|minus(\d+)pct)$"
@@ -64,6 +82,9 @@ FINAL_COORDINATES = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
+ALAT = re.compile(rf"lattice parameter \(alat\)\s*=\s*({NUMBER})")
+BAND_TICK = re.compile(rf"x coordinate\s+({NUMBER})")
+ELECTRONS = re.compile(rf"number of electrons\s*=\s*({NUMBER})", re.IGNORECASE)
 TOTAL_ENERGY = re.compile(
     rf"!\s*total energy\s*=\s*({NUMBER})\s+Ry",
     re.IGNORECASE,
@@ -341,19 +362,37 @@ def pw_output(run_dir: Path) -> Path | None:
 def nominal_strain(run_dir: Path, generated: Path) -> float | None:
     for part in run_dir.relative_to(generated).parts:
         match = STRAIN_DIRECTORY.match(part)
-        if not match:
-            continue
-        if match.group(1):
-            return float(match.group(1))
-        if match.group(2):
-            return -float(match.group(2))
-        return 0.0
+        if match:
+            if match.group(1):
+                return float(match.group(1))
+            if match.group(2):
+                return -float(match.group(2))
+            return 0.0
+        simple = SIMPLE_STRAIN.match(part)
+        if simple:
+            if simple.group(1):
+                return float(simple.group(1))
+            if simple.group(2):
+                return -float(simple.group(2))
+            return 0.0
+    return None
+
+
+def directory_nqx(run_dir: Path) -> int | None:
+    for part in run_dir.parts:
+        match = re.fullmatch(r"nqx_(\d+)", part)
+        if match:
+            return int(match.group(1))
     return None
 
 
 def stage_family(run_dir: Path, generated: Path, calculation: str) -> str:
     parts = run_dir.relative_to(generated).parts
     joined = "/".join(parts)
+    if "ground_state_a0" in parts:
+        return "ground_state"
+    if "stage_5" in joined or "final_scf" in joined:
+        return "final_scf"
     if "vcrelax" in joined or calculation == "vc-relax":
         return "vcrelax"
     if calculation == "bands" or "bands" in joined:
@@ -406,7 +445,7 @@ def read_run(run_dir: Path, generated: Path) -> dict:
     return {
         "stage": stage_family(run_dir, generated, calculation),
         "nominal_strain_percent": nominal_strain(run_dir, generated),
-        "nqx": parsed["nqx"],
+        "nqx": parsed["nqx"] if parsed["nqx"] is not None else directory_nqx(run_dir),
         "ecutwfc_Ry": parsed["ecutwfc_Ry"],
         "k_mesh": parsed["k_mesh"],
         "calculation": calculation,
@@ -515,6 +554,8 @@ def structure_rows(runs: list[dict]) -> list[dict]:
     references = reference_lattices(runs)
     grouped: dict[tuple, dict] = {}
     for run in runs:
+        if run["stage"] in {"ground_state", "bands", "final_scf"}:
+            continue
         if run["lattice_constant_A"] is None or run["nominal_strain_percent"] is None:
             continue
         key = (run["stage"], run["nominal_strain_percent"], run["nqx"])
@@ -689,6 +730,7 @@ def gap_rows(runs: list[dict], selected_energy: list[dict]) -> list[dict]:
                 "k_mesh": energy["k_mesh"],
                 "mesh_gap_eV": energy["mesh_gap_eV"],
                 "band_path_gap_eV": None if band is None else band["band_path_gap_eV"],
+                "band_functional": None if band is None else band["functional"],
                 "run_dir": energy["run_dir"],
             }
         )
@@ -702,6 +744,7 @@ def gap_rows(runs: list[dict], selected_energy: list[dict]) -> list[dict]:
                 "k_mesh": band["k_mesh"],
                 "mesh_gap_eV": None,
                 "band_path_gap_eV": band["band_path_gap_eV"],
+                "band_functional": band["functional"],
                 "run_dir": band["run_dir"],
             }
         )
@@ -835,17 +878,342 @@ GAP_COLUMNS = [
     "k_mesh",
     "mesh_gap_eV",
     "band_path_gap_eV",
+    "band_functional",
+    "run_dir",
+]
+EDGE_COLUMNS = [
+    "nominal_strain_percent",
+    "nqx",
+    "functional",
+    "lattice_constant_A",
+    "vbm_eV",
+    "cbm_eV",
+    "path_gap_eV",
+    "cbm_fraction_of_Gamma_X",
     "run_dir",
 ]
 MASS_COLUMNS = [
     "nominal_strain_percent",
+    "nqx",
+    "functional",
     "carrier",
-    "valley",
+    "direction",
+    "branch",
+    "band_index",
+    "degeneracy",
     "effective_mass_m0",
-    "band_edge",
-    "method",
+    "curvature_eV_A2",
+    "fit_rms_eV",
+    "fit_window_Ainv",
+    "relative_conductivity",
+    "assumption",
     "run_dir",
 ]
+GROUND_COLUMNS = [
+    "nominal_strain_percent",
+    "calculation",
+    "functional",
+    "lattice_constant_A",
+    "relaxed_lattice_constant_A",
+    "si_si_distance_A",
+    "relaxed_si_si_distance_A",
+    "total_energy_Ry",
+    "mesh_gap_eV",
+    "job_done",
+    "run_dir",
+]
+
+
+def load_band_gnu(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Return path distance in the bands.x units and energies shaped (nbands, nk)."""
+    bands: list[list[tuple[float, float]]] = []
+    current: list[tuple[float, float]] = []
+    for line in path.read_text(errors="replace").splitlines():
+        row = line.strip()
+        if not row:
+            if current:
+                bands.append(current)
+                current = []
+            continue
+        distance, energy = row.split()[:2]
+        current.append((float(distance), float(energy)))
+    if current:
+        bands.append(current)
+    if not bands:
+        raise ValueError(f"No bands in {path}")
+    distances = np.array([point[0] for point in bands[0]])
+    energies = np.array([[point[1] for point in band] for band in bands])
+    return distances, energies
+
+
+def alat_angstrom(output_text: str) -> float | None:
+    match = ALAT.search(output_text)
+    if not match:
+        return None
+    return float(match.group(1).replace("D", "E").replace("d", "e")) * BOHR_TO_ANGSTROM
+
+
+def occupied_band_count(output_text: str, n_bands: int) -> int:
+    match = ELECTRONS.search(output_text)
+    if not match:
+        return min(4, n_bands)
+    electrons = float(match.group(1).replace("D", "E").replace("d", "e"))
+    count = int(round(electrons / 2.0))
+    return min(max(count, 1), n_bands)
+
+
+def symmetry_ticks(path: Path) -> list[float]:
+    if not path.is_file():
+        return []
+    return [float(match.group(1)) for match in BAND_TICK.finditer(path.read_text(errors="replace"))]
+
+
+def parabola_mass(distances: np.ndarray, energies: np.ndarray) -> tuple[float, float, float] | None:
+    """Return signed m/m_e, quadratic coefficient, and RMS residual."""
+    if len(distances) < 4:
+        return None
+    coefficient = np.polyfit(distances, energies, 2)[0]
+    if abs(coefficient) < 1.0e-8:
+        return None
+    fitted = np.polyval(np.polyfit(distances, energies, 2), distances)
+    rms = float(np.sqrt(np.mean((fitted - energies) ** 2)))
+    return HBAR2_OVER_2ME / coefficient, float(coefficient), rms
+
+
+def window_slice(k_values: np.ndarray, center: float, one_sided: bool) -> np.ndarray:
+    delta = k_values - center
+    if one_sided:
+        return (delta >= -1.0e-8) & (delta <= MASS_WINDOW_AINV)
+    return np.abs(delta) <= MASS_WINDOW_AINV
+
+
+def analyze_band_run(run: dict, project_root: Path) -> dict | None:
+    """Indirect gap and directional masses from one finished PBE band path."""
+    run_dir = project_root / run["run_dir"]
+    gnu_path = run_dir / "si.bands.dat.gnu"
+    output_path = run_dir / "si.bands.out"
+    if not gnu_path.is_file() or not output_path.is_file():
+        return None
+    output_text = output_path.read_text(errors="replace")
+    scale_length = alat_angstrom(output_text)
+    if scale_length is None:
+        return None
+    distances, energies = load_band_gnu(gnu_path)
+    k_values = distances * (2.0 * np.pi / scale_length)
+    n_occupied = occupied_band_count(output_text, len(energies))
+    valence = energies[:n_occupied]
+    conduction = energies[n_occupied:]
+    if conduction.size == 0:
+        return None
+    vbm = float(valence.max())
+    cbm = float(conduction.min())
+    ticks = symmetry_ticks(run_dir / "si.bands.x.out")
+    gamma_x_end = ticks[1] if len(ticks) >= 2 else distances.max()
+    on_gamma_x = distances <= gamma_x_end + 1e-8
+    cbm_index = int(np.argmin(conduction[0, on_gamma_x]))
+    cbm_distance = float(distances[on_gamma_x][cbm_index])
+    cbm_fraction = cbm_distance / gamma_x_end if gamma_x_end else None
+
+    masses = []
+    k_cbm = float(k_values[on_gamma_x][cbm_index])
+    electron_points = window_slice(k_values, k_cbm, one_sided=False) & on_gamma_x
+    electron_fit = parabola_mass(k_values[electron_points] - k_cbm, conduction[0, electron_points])
+    if electron_fit is not None and electron_fit[0] > 0:
+        mass, curvature, rms = electron_fit
+        masses.append(
+            {
+                "carrier": "electron",
+                "direction": "Gamma-X",
+                "band_index": n_occupied + 1,
+                "degeneracy": 1,
+                "effective_mass_m0": mass,
+                "curvature_eV_A2": curvature,
+                "fit_rms_eV": rms,
+            }
+        )
+
+    valence_top = [index for index in range(n_occupied) if abs(energies[index, 0] - vbm) <= 1.0e-3]
+    for direction, start, stop in (
+        ("Gamma-X", 0.0, gamma_x_end),
+        ("Gamma-L", ticks[4] if len(ticks) >= 6 else None, ticks[5] if len(ticks) >= 6 else None),
+    ):
+        if start is None or stop is None:
+            continue
+        on_segment = (distances >= start - 1.0e-8) & (distances <= stop + 1.0e-8)
+        if not np.any(on_segment):
+            continue
+        origin_k = float(k_values[np.where(on_segment)[0][0]])
+        selected = on_segment & window_slice(k_values, origin_k, one_sided=True)
+        fitted = []
+        for index in valence_top:
+            fit = parabola_mass(k_values[selected] - origin_k, energies[index, selected])
+            if fit is None or fit[0] >= 0:
+                continue
+            fitted.append((index, fit))
+        groups: list[dict] = []
+        for index, (mass, curvature, rms) in fitted:
+            positive = abs(mass)
+            match = next(
+                (group for group in groups if abs(group["effective_mass_m0"] - positive) <= 0.02),
+                None,
+            )
+            if match is None:
+                groups.append(
+                    {
+                        "carrier": "hole",
+                        "direction": direction,
+                        "band_index": index + 1,
+                        "degeneracy": 1,
+                        "effective_mass_m0": positive,
+                        "curvature_eV_A2": curvature,
+                        "fit_rms_eV": rms,
+                    }
+                )
+            else:
+                match["degeneracy"] += 1
+        groups.sort(key=lambda group: group["effective_mass_m0"])
+        labels = {1: "light", 2: "intermediate", 3: "heavy"}
+        for position, group in enumerate(groups, start=1):
+            group["branch"] = labels.get(position, f"branch-{position}")
+            if len(groups) == 1:
+                group["branch"] = "valence"
+            elif len(groups) == 2:
+                group["branch"] = "light" if position == 1 else "heavy"
+            masses.append(group)
+
+    return {
+        "vbm_eV": vbm,
+        "cbm_eV": cbm,
+        "path_gap_eV": cbm - vbm,
+        "cbm_fraction_of_Gamma_X": cbm_fraction,
+        "distances": distances,
+        "energies": energies,
+        "ticks": ticks,
+        "masses": masses,
+        "n_occupied": n_occupied,
+    }
+
+
+def attach_band_results(runs: list[dict], project_root: Path) -> tuple[list[dict], list[dict], list[dict]]:
+    """Fill path gaps and build the edge, mass, and plot records."""
+    edges = []
+    masses = []
+    panels = []
+    for run in runs:
+        if run["stage"] != "bands" or not run["job_done"]:
+            continue
+        try:
+            analyzed = analyze_band_run(run, project_root)
+        except (OSError, ValueError) as exc:
+            print(f"Skipped band analysis for {run['run_dir']}: {exc}", file=sys.stderr)
+            continue
+        if analyzed is None:
+            continue
+        run["band_path_gap_eV"] = analyzed["path_gap_eV"]
+        edges.append(
+            {
+                "nominal_strain_percent": run["nominal_strain_percent"],
+                "nqx": run["nqx"],
+                "functional": run["functional"],
+                "lattice_constant_A": run["lattice_constant_A"],
+                "vbm_eV": analyzed["vbm_eV"],
+                "cbm_eV": analyzed["cbm_eV"],
+                "path_gap_eV": analyzed["path_gap_eV"],
+                "cbm_fraction_of_Gamma_X": analyzed["cbm_fraction_of_Gamma_X"],
+                "run_dir": run["run_dir"],
+            }
+        )
+        for mass in analyzed["masses"]:
+            masses.append(
+                {
+                    "nominal_strain_percent": run["nominal_strain_percent"],
+                    "nqx": run["nqx"],
+                    "functional": run["functional"],
+                    **mass,
+                    "fit_window_Ainv": MASS_WINDOW_AINV,
+                    "run_dir": run["run_dir"],
+                }
+            )
+        panels.append({**analyzed, "strain": run["nominal_strain_percent"], "nqx": run["nqx"]})
+    add_relative_conductivity(masses)
+    masses.sort(
+        key=lambda row: (
+            row["nqx"] if row["nqx"] is not None else -1,
+            row["direction"],
+            row["carrier"],
+            row["effective_mass_m0"],
+            row["nominal_strain_percent"] if row["nominal_strain_percent"] is not None else 999,
+        )
+    )
+    return edges, masses, panels
+
+
+def add_relative_conductivity(masses: list[dict]) -> None:
+    """sigma(strain)/sigma(0) = m(0)/m(strain) when n and the scattering time are fixed."""
+    baselines = {}
+    for row in masses:
+        if row["nominal_strain_percent"] == 0:
+            baselines[(row["nqx"], row["carrier"], row["direction"], row.get("branch", ""))] = row["effective_mass_m0"]
+    for row in masses:
+        baseline = baselines.get((row["nqx"], row["carrier"], row["direction"], row.get("branch", "")))
+        row["relative_conductivity"] = None
+        if baseline and row["effective_mass_m0"]:
+            row["relative_conductivity"] = baseline / row["effective_mass_m0"]
+        row["assumption"] = (
+            "n and tau fixed; ratio is 1/m* along this direction only, "
+            "not a bulk conductivity"
+        )
+
+
+def final_scf_rows(runs: list[dict]) -> list[dict]:
+    rows = []
+    for run in runs:
+        if run["stage"] != "final_scf" or not run["job_done"] or run["nominal_strain_percent"] is None:
+            continue
+        rows.append(
+            {
+                "nominal_strain_percent": run["nominal_strain_percent"],
+                "nqx": run["nqx"],
+                "ecutwfc_Ry": run["ecutwfc_Ry"],
+                "k_mesh": run["k_mesh"],
+                "total_energy_Ry": run["total_energy_Ry"],
+                "mesh_gap_eV": run["mesh_gap_eV"],
+                "selected": "yes",
+                "run_dir": run["run_dir"],
+            }
+        )
+    rows.sort(key=lambda row: (row["nqx"] if row["nqx"] is not None else -1, row["nominal_strain_percent"]))
+    relative_energies(rows)
+    return rows
+
+
+def ground_state_rows(runs: list[dict]) -> list[dict]:
+    rows = []
+    for run in runs:
+        if run["stage"] != "ground_state":
+            continue
+        rows.append(
+            {
+                "nominal_strain_percent": run["nominal_strain_percent"],
+                "calculation": run["calculation"],
+                "functional": run["functional"],
+                "lattice_constant_A": run["lattice_constant_A"],
+                "relaxed_lattice_constant_A": run["relaxed_lattice_constant_A"],
+                "si_si_distance_A": run["si_si_distance_A"],
+                "relaxed_si_si_distance_A": run["relaxed_si_si_distance_A"],
+                "total_energy_Ry": run["total_energy_Ry"],
+                "mesh_gap_eV": run["mesh_gap_eV"],
+                "job_done": run["job_done"],
+                "run_dir": run["run_dir"],
+            }
+        )
+    rows.sort(
+        key=lambda row: (
+            row["nominal_strain_percent"] if row["nominal_strain_percent"] is not None else 999,
+            row["calculation"],
+        )
+    )
+    return rows
 
 
 def write_figures(
@@ -856,6 +1224,9 @@ def write_figures(
     selected_energy: list[dict],
     common_energy: list[dict],
     gaps: list[dict],
+    final_energy: list[dict] | None = None,
+    masses: list[dict] | None = None,
+    band_panels: list[dict] | None = None,
 ) -> list[str]:
     figure_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -876,6 +1247,10 @@ def write_figures(
         ("energy_vs_strain.png", lambda: plot_energy(plt, selected_energy, "Total energy relative to nominal 0%")),
         ("energy_vs_strain_common_ecut.png", lambda: plot_energy(plt, common_energy, "Total energy relative to nominal 0% at a shared cutoff")),
         ("gap_vs_strain.png", lambda: plot_gaps(plt, gaps)),
+        ("energy_vs_strain_final_scf.png", lambda: plot_energy(plt, final_energy or [], "Final HSE SCF energy relative to nominal 0%")),
+        ("band_structures.png", lambda: plot_band_structures(plt, band_panels or [])),
+        ("effective_mass_vs_strain.png", lambda: plot_masses(plt, masses or [])),
+        ("relative_conductivity_vs_strain.png", lambda: plot_conductivity(plt, masses or [])),
     )
     for name, draw in tasks:
         path = figure_dir / name
@@ -1003,18 +1378,10 @@ def plot_structure(plt, rows: list[dict]):
     linestyles = ["-", "--", ":", "-."]
     for index, members in enumerate(signatures.values()):
         _stage, _nqx, series = members[0]
-        by_stage: dict[str, list[int]] = defaultdict(list)
-        for stage, nqx, _series in members:
-            by_stage[stage].append(nqx)
-        label = "; ".join(
-            f"{STAGE_LABELS.get(stage, stage)} (nqx={', '.join(str(value) for value in sorted(nqxes))})"
-            for stage, nqxes in sorted(by_stage.items(), key=lambda item: STAGE_ORDER.get(item[0], 9))
-        )
         x_values = [row["nominal_strain_percent"] for row in series]
         style = {
             "marker": markers[index % len(markers)],
             "linestyle": linestyles[index % len(linestyles)],
-            "label": label,
         }
         axes[0].plot(x_values, [row["lattice_constant_A"] for row in series], **style)
         bond = [row["si_si_distance_A"] for row in series]
@@ -1025,7 +1392,6 @@ def plot_structure(plt, rows: list[dict]):
     for axis in axes:
         axis.set_xlabel("Nominal strain (%)")
         axis.grid(True, alpha=0.3)
-        axis.legend(fontsize=7)
     figure.suptitle("Imposed structure versus nominal strain")
     return figure
 
@@ -1058,32 +1424,130 @@ def plot_gaps(plt, rows: list[dict]):
     bands = [row for row in rows if row["band_path_gap_eV"] is not None]
     if not mesh and not bands:
         return None
+    # nqx=3 and nqx=4 agree to about 0.002 eV, so the figure shows one curve
+    # for each gap. nqx=4 remains in tables/gap_vs_strain.csv.
+    available = nqx_values(mesh or bands)
+    chosen = 3 if 3 in available else available[0]
+    mesh = [row for row in mesh if row["nqx"] == chosen]
+    bands = [row for row in bands if row["nqx"] == chosen]
     figure, axis = plt.subplots(figsize=(6.5, 4.5), constrained_layout=True)
-    for nqx in nqx_values(mesh or bands):
-        series = [row for row in mesh if row["nqx"] == nqx]
-        series.sort(key=lambda row: row["nominal_strain_percent"])
-        if series:
-            axis.plot(
-                [row["nominal_strain_percent"] for row in series],
-                [row["mesh_gap_eV"] for row in series],
-                marker="o",
-                label=f"SCF mesh gap, nqx={nqx}",
-            )
-        band_series = [row for row in bands if row["nqx"] == nqx]
-        band_series.sort(key=lambda row: row["nominal_strain_percent"])
-        if band_series:
-            axis.plot(
-                [row["nominal_strain_percent"] for row in band_series],
-                [row["band_path_gap_eV"] for row in band_series],
-                marker="s",
-                linestyle="--",
-                label=f"Band-path gap, nqx={nqx}",
-            )
+    mesh.sort(key=lambda row: row["nominal_strain_percent"])
+    if mesh:
+        axis.plot(
+            [row["nominal_strain_percent"] for row in mesh],
+            [row["mesh_gap_eV"] for row in mesh],
+            marker="o",
+            label="HSE mesh gap",
+        )
+    bands.sort(key=lambda row: row["nominal_strain_percent"])
+    if bands:
+        functional = bands[0].get("band_functional") or "PBE"
+        axis.plot(
+            [row["nominal_strain_percent"] for row in bands],
+            [row["band_path_gap_eV"] for row in bands],
+            marker="s",
+            linestyle="--",
+            label=f"{functional} path gap",
+        )
     axis.set_xlabel("Nominal strain (%)")
     axis.set_ylabel("Gap (eV)")
     axis.grid(True, alpha=0.3)
+    axis.legend(fontsize=9)
+    axis.set_title(f"Band gap versus nominal strain, nqx = {chosen}")
+    return figure
+
+
+def plot_band_structures(plt, panels: list[dict]):
+    chosen = [
+        panel for panel in panels
+        if panel["nqx"] == 3 and panel["strain"] in (-2.0, 0.0, 2.0)
+    ]
+    chosen.sort(key=lambda panel: panel["strain"])
+    if len(chosen) < 3:
+        return None
+    figure, axes = plt.subplots(1, 3, figsize=(12, 4.4), sharey=True, constrained_layout=True)
+    for axis, panel in zip(axes, chosen):
+        valence_max = panel["vbm_eV"]
+        for band in panel["energies"]:
+            shifted = band - valence_max
+            if np.nanmax(shifted) < -4.0 or np.nanmin(shifted) > 4.0:
+                continue
+            color = "0.15" if band[0] <= valence_max + 1.0e-4 else "C0"
+            axis.plot(panel["distances"], shifted, color=color, linewidth=1.0)
+        ticks = panel["ticks"][: len(BAND_LABELS)]
+        if ticks:
+            axis.set_xticks(ticks)
+            axis.set_xticklabels([r"$\Gamma$" if label == "Gamma" else label for label in BAND_LABELS[: len(ticks)]])
+            for tick in ticks:
+                axis.axvline(tick, color="0.75", linewidth=0.6)
+        axis.axhline(0.0, color="0.45", linestyle="--", linewidth=0.8)
+        axis.set_ylim(-4.0, 4.0)
+        axis.set_xlim(panel["distances"][0], panel["distances"][-1])
+        axis.set_title(strain_title(panel["strain"]))
+        axis.set_xlabel(r"Path length ($2\pi/a$)")
+        axis.grid(True, axis="y", alpha=0.25)
+    axes[0].set_ylabel("Energy relative to the valence-band maximum (eV)")
+    figure.suptitle("PBE band structure on the saved HSE density")
+    return figure
+
+
+def plot_masses(plt, masses: list[dict]):
+    series = [row for row in masses if row["nqx"] == 3 and row["direction"] == "Gamma-X"]
+    if not series:
+        return None
+    figure, axis = plt.subplots(figsize=(6.5, 4.5), constrained_layout=True)
+    keys = []
+    for row in series:
+        key = (row["carrier"], row.get("branch") or "")
+        if key not in keys:
+            keys.append(key)
+    for carrier, branch in keys:
+        rows = [row for row in series if row["carrier"] == carrier and (row.get("branch") or "") == branch]
+        rows.sort(key=lambda row: row["nominal_strain_percent"])
+        label = "electron $m_l$" if carrier == "electron" else f"{branch} hole"
+        axis.plot(
+            [row["nominal_strain_percent"] for row in rows],
+            [row["effective_mass_m0"] for row in rows],
+            marker="o",
+            label=label,
+        )
+    axis.set_xlabel("Nominal strain (%)")
+    axis.set_ylabel("Effective mass ($m_e$)")
+    axis.grid(True, alpha=0.3)
     axis.legend(fontsize=8)
-    axis.set_title("Band gap versus nominal strain")
+    axis.set_title(r"Directional masses along $\Gamma$–X")
+    return figure
+
+
+def plot_conductivity(plt, masses: list[dict]):
+    series = [
+        row for row in masses
+        if row["nqx"] == 3 and row["direction"] == "Gamma-X" and row["relative_conductivity"] is not None
+    ]
+    if not series:
+        return None
+    figure, axis = plt.subplots(figsize=(6.5, 4.5), constrained_layout=True)
+    keys = []
+    for row in series:
+        key = (row["carrier"], row.get("branch") or "")
+        if key not in keys:
+            keys.append(key)
+    for carrier, branch in keys:
+        rows = [row for row in series if row["carrier"] == carrier and (row.get("branch") or "") == branch]
+        rows.sort(key=lambda row: row["nominal_strain_percent"])
+        label = "electron, longitudinal" if carrier == "electron" else f"{branch} hole"
+        axis.plot(
+            [row["nominal_strain_percent"] for row in rows],
+            [row["relative_conductivity"] for row in rows],
+            marker="o",
+            label=label,
+        )
+    axis.axhline(1.0, color="0.45", linestyle="--", linewidth=0.8)
+    axis.set_xlabel("Nominal strain (%)")
+    axis.set_ylabel(r"$\sigma(\varepsilon)/\sigma(0)$")
+    axis.grid(True, alpha=0.3)
+    axis.legend(fontsize=8)
+    axis.set_title(r"Directional conductivity along $\Gamma$–X, $n$ and $\tau$ fixed")
     return figure
 
 
@@ -1111,6 +1575,86 @@ def strain_text(value: float) -> str:
     return f"{value:+.0f}"
 
 
+def band_section(edges: list[dict]) -> str:
+    production = [row for row in edges if row["nqx"] == 3]
+    production.sort(key=lambda row: row["nominal_strain_percent"])
+    if not production:
+        return "No finished band path has been read yet."
+    view = [
+        [
+            strain_text(row["nominal_strain_percent"]),
+            display(row["path_gap_eV"], 3),
+            display(row["cbm_fraction_of_Gamma_X"], 3),
+            display(row["vbm_eV"], 3),
+            display(row["cbm_eV"], 3),
+        ]
+        for row in production
+    ]
+    table = markdown_table(
+        ["Strain (%)", "Path gap (eV)", "CBM fraction of Γ–X", "VBM (eV)", "CBM (eV)"],
+        view,
+    )
+    return (
+        "The table uses the `nqx` = 3 density. `tables/band_edges.csv` also contains `nqx` = 4.\n\n"
+        + table
+    )
+
+
+def mass_section(masses: list[dict]) -> str:
+    production = [
+        row for row in masses
+        if row["nqx"] == 3 and row["direction"] == "Gamma-X"
+    ]
+    production.sort(key=lambda row: (row["carrier"], row.get("branch") or "", row["nominal_strain_percent"]))
+    if not production:
+        return "`tables/effective_mass.csv` has no fitted masses yet."
+    view = [
+        [
+            strain_text(row["nominal_strain_percent"]),
+            row["carrier"],
+            row.get("branch") or "",
+            display(row["degeneracy"]),
+            display(row["effective_mass_m0"], 3),
+            display(row["relative_conductivity"], 3),
+            display(row["fit_rms_eV"], 4),
+        ]
+        for row in production
+    ]
+    table = markdown_table(
+        ["Strain (%)", "Carrier", "Branch", "Degeneracy", r"$m/m_{e}$", r"$\sigma(\varepsilon)/\sigma(0)$", "Fit RMS (eV)"],
+        view,
+    )
+    return "Γ–X masses for `nqx` = 3 are below. Γ–L hole masses and the `nqx` = 4 repeat are in `tables/effective_mass.csv`.\n\n" + table
+
+
+def ground_section(rows: list[dict]) -> str:
+    finished_rows = [row for row in rows if row["job_done"] == "yes" and row["calculation"] == "scf"]
+    if not finished_rows:
+        return (
+            "No separate relaxed-lattice series was included. "
+            "The strain figures use the template lattice constant from the stage inputs."
+        )
+    view = [
+        [
+            strain_text(row["nominal_strain_percent"]),
+            display(row["lattice_constant_A"], 4),
+            display(row["total_energy_Ry"], 5),
+            display(row["mesh_gap_eV"], 4),
+        ]
+        for row in finished_rows
+    ]
+    table = markdown_table(
+        ["Strain (%)", "a (Å)", "Energy (Ry)", "SCF mesh gap (eV)"],
+        view,
+    )
+    return (
+        "These HSE SCF calculations use a relaxed cubic lattice constant rather than the "
+        "5.4695 Å template. They are kept in `tables/ground_state_a0.csv` and are not combined "
+        "with the strain figures above.\n\n"
+        + table
+    )
+
+
 def write_notes(
     path: Path,
     executable: str,
@@ -1120,6 +1664,9 @@ def write_notes(
     selected_energy: list[dict],
     gaps: list[dict],
     figures: list[str],
+    edges: list[dict] | None = None,
+    masses: list[dict] | None = None,
+    ground_rows: list[dict] | None = None,
 ) -> None:
     finished_count = sum(1 for run in runs if run["job_done"] == "yes")
     by_stage: dict[str, list[dict]] = defaultdict(list)
@@ -1214,7 +1761,7 @@ A cutoff is selected when the total energy of the next higher cutoff changes by 
 
 ## Structure
 
-`lattice_constant_A` is the conventional cubic lattice constant of the 2-atom cell, `(4V)^(1/3)`. `strain_from_stage_reference_percent` compares that lattice constant with the nominal 0% cell of the same stage and `nqx`. The Si–Si column is the nearest periodic silicon-silicon distance in the input. The relaxed column is filled from `Begin final coordinates` when a relaxation output is present.
+`lattice_constant_A` is the conventional cubic lattice constant of the 2-atom cell, $(4V)^{{1/3}}$. `strain_from_stage_reference_percent` compares that lattice constant with the nominal 0% cell of the same stage and `nqx`. The Si–Si column is the nearest periodic silicon-silicon distance in the input. The relaxed column is filled from `Begin final coordinates` when a relaxation output is present.
 
 {markdown_table(["Stage", "Nominal strain (%)", "nqx", "a (Å)", "Measured strain (%)", "Si–Si (Å)", "Relaxed Si–Si (Å)"], structure_view)}
 
@@ -1234,9 +1781,21 @@ The SCF mesh gap is the difference between the highest occupied and lowest unocc
 
 {"Relaxed lattice constants and bond lengths were read from relaxation outputs." if relaxed_ready else "No relaxation output with final coordinates has been read yet. The relaxed columns are empty."}
 
-## Effective mass
+## Band path
 
-`tables/effective_mass.csv` has headers only. Electron and hole masses need the curvature of a band path near the band edges. Conductivity is not estimated here.
+Stage 6 evaluates PBE eigenvalues on the charge density saved by the HSE SCF. The indirect gap below is the difference between the lowest conduction eigenvalue and the highest valence eigenvalue on Γ–X–W–K–Γ–L. The conduction-band minimum fraction is its distance from Γ divided by the Γ–X length.
+
+{band_section(edges or [])}
+
+## Effective mass and directional conductivity
+
+A mass is the curvature of one band, $m/m_{{e}} = (\\hbar^{{2}}/2m_{{e}})/a$, from $E = a(\\Delta k)^{{2}} + b\\Delta k + c$, inside $|\\Delta k| \\le {MASS_WINDOW_AINV:.2f}\\,\\text{{Å}}^{{-1}}$. The electron mass is the longitudinal mass at the Δ minimum on Γ–X. Hole masses are one-sided fits leaving Γ. Along Γ–X the two heavier valence branches are degenerate, so that row has degeneracy 2. With carrier density and scattering time held fixed, the directional conductivity ratio is $m(0)/m(\\varepsilon)$. It is not a bulk conductivity: the transverse electron mass is not on this path.
+
+{mass_section(masses or [])}
+
+## Relaxed-a0 series
+
+{ground_section(ground_rows or [])}
 
 ## Figures
 
@@ -1271,9 +1830,14 @@ def main() -> int:
     parameters = parameter_rows(runs, ecut_rows, kpoint_rows)
     selected_energy = energy_rows_at_selected_k(kpoint_rows)
     common_energy = common_ecut_rows(ecut_rows)
+    edges, masses, band_panels = attach_band_results(runs, root)
     gaps = gap_rows(runs, selected_energy)
+    final_energy = final_scf_rows(runs)
+    ground_rows = ground_state_rows(runs)
 
     for row in runs:
+        row["job_done"] = "yes" if row["job_done"] else "no"
+    for row in ground_rows:
         row["job_done"] = "yes" if row["job_done"] else "no"
 
     tables = {
@@ -1285,7 +1849,10 @@ def main() -> int:
         "energy_vs_strain.csv": (selected_energy, ENERGY_COLUMNS),
         "energy_vs_strain_common_ecut.csv": (common_energy, COMMON_ECUT_COLUMNS),
         "gap_vs_strain.csv": (gaps, GAP_COLUMNS),
-        "effective_mass.csv": ([], MASS_COLUMNS),
+        "band_edges.csv": (edges, EDGE_COLUMNS),
+        "effective_mass.csv": (masses, MASS_COLUMNS),
+        "final_scf_vs_strain.csv": (final_energy, ENERGY_COLUMNS),
+        "ground_state_a0.csv": (ground_rows, GROUND_COLUMNS),
     }
     write_tables(analysis / "tables", tables)
     figures = write_figures(
@@ -1296,6 +1863,9 @@ def main() -> int:
         selected_energy,
         common_energy,
         gaps,
+        final_energy,
+        masses,
+        band_panels,
     )
     write_notes(
         analysis / "notes.md",
@@ -1306,6 +1876,9 @@ def main() -> int:
         selected_energy,
         gaps,
         figures,
+        edges,
+        masses,
+        ground_rows,
     )
     print(f"Wrote {len(tables)} tables, {len(figures)} figures, and notes.md under {analysis}")
     return 0
