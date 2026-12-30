@@ -1,0 +1,11 @@
+nominal_strain_percent,nqx,functional,lattice_constant_A,vbm_eV,cbm_eV,path_gap_eV,cbm_fraction_of_Gamma_X,run_dir
+-2,3,PBE,5.360143,6.656000,7.133200,0.477200,0.83340404,generated_runs/stage_6_bands/stage_1.4_minus2pct/nqx_3/ecut_45Ry/k_6x6x6
+-2,4,PBE,5.360143,6.654300,7.131500,0.477200,0.83340404,generated_runs/stage_6_bands/stage_1.4_minus2pct/nqx_4/ecut_60Ry/k_6x6x6
+-1,3,PBE,5.414838,6.329900,6.865300,0.535400,0.83340404,generated_runs/stage_6_bands/stage_1.3_minus1pct/nqx_3/ecut_45Ry/k_6x6x6
+-1,4,PBE,5.414838,6.328100,6.863600,0.535500,0.83340404,generated_runs/stage_6_bands/stage_1.3_minus1pct/nqx_4/ecut_60Ry/k_6x6x6
+0,3,PBE,5.469533,6.015300,6.605700,0.590400,0.83340404,generated_runs/stage_6_bands/stage_1.0_0pct/nqx_3/ecut_45Ry/k_6x6x6
+0,4,PBE,5.469533,6.013800,6.604000,0.590200,0.83340404,generated_runs/stage_6_bands/stage_1.0_0pct/nqx_4/ecut_70Ry/k_6x6x6
+1,3,PBE,5.524229,5.712200,6.354100,0.641900,0.83340404,generated_runs/stage_6_bands/stage_1.1_plus1pct/nqx_3/ecut_45Ry/k_6x6x6
+1,4,PBE,5.524229,5.710800,6.352500,0.641700,0.83340404,generated_runs/stage_6_bands/stage_1.1_plus1pct/nqx_4/ecut_70Ry/k_6x6x6
+2,3,PBE,5.578924,5.420200,6.110200,0.690000,0.83340404,generated_runs/stage_6_bands/stage_1.2_plus2pct/nqx_3/ecut_45Ry/k_6x6x6
+2,4,PBE,5.578924,5.418700,6.108700,0.690000,0.83340404,generated_runs/stage_6_bands/stage_1.2_plus2pct/nqx_4/ecut_70Ry/k_6x6x6
